@@ -1,0 +1,86 @@
+<Page x:Class="Officina.WPF.Views.MagazzinoPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Magazzino">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Content="Aggiorna" Click="BtnAggiorna_Click"
+                    Background="#534AB7" Foreground="White" BorderThickness="0"
+                    Padding="14,7" FontSize="13" Cursor="Hand" Margin="0,0,8,0"/>
+            <CheckBox Content="Solo sotto soglia" VerticalAlignment="Center"
+                      IsChecked="{Binding MostraSoloSottoSoglia}" FontSize="13"
+                      Margin="0,0,16,0"/>
+            <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="#888">
+                <Run Text="{Binding Giacenze.Count}"/><Run Text=" articoli"/>
+            </TextBlock>
+        </StackPanel>
+
+        <!-- Tabella giacenze -->
+        <Border Grid.Row="1" Background="White" CornerRadius="8">
+            <Border.Effect><DropShadowEffect Color="#000" Opacity="0.06" BlurRadius="12" ShadowDepth="2"/></Border.Effect>
+            <DataGrid ItemsSource="{Binding Giacenze}"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                      FontSize="13" RowHeight="36" BorderThickness="0" Background="White">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Codice"      Binding="{Binding ArticoloCodice}"      Width="100"/>
+                    <DataGridTextColumn Header="Descrizione" Binding="{Binding ArticoloDescrizione}" Width="*"/>
+                    <DataGridTextColumn Header="Magazzino"   Binding="{Binding MagazzinoNome}"       Width="140"/>
+                    <DataGridTextColumn Header="Quantità"    Binding="{Binding Quantita}"            Width="80"/>
+                    <DataGridTemplateColumn Header="Stato" Width="110">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#E1F5EE"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SottoSoglia}" Value="True">
+                                                    <Setter Property="Background" Value="#FCEBEB"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock FontSize="11" FontWeight="Medium">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="OK"/>
+                                                <Setter Property="Foreground" Value="#085041"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SottoSoglia}" Value="True">
+                                                        <Setter Property="Text" Value="Sotto soglia"/>
+                                                        <Setter Property="Foreground" Value="#791F1F"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <ProgressBar Grid.RowSpan="2" VerticalAlignment="Top" Height="3"
+                     IsIndeterminate="True" Foreground="#1D9E75">
+            <ProgressBar.Style>
+                <Style TargetType="ProgressBar">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ProgressBar.Style>
+        </ProgressBar>
+    </Grid>
+</Page>

@@ -1,0 +1,119 @@
+<Page x:Class="Officina.WPF.Views.ImpiantiPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Impianti">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Lista impianti -->
+        <Border Grid.Column="0" Margin="16,16,8,16" Background="White" CornerRadius="8">
+            <Border.Effect><DropShadowEffect Color="#000" Opacity="0.06" BlurRadius="12" ShadowDepth="2"/></Border.Effect>
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="14,10" BorderThickness="0,0,0,1" BorderBrush="#F0F0F0">
+                    <DockPanel>
+                        <TextBox DockPanel.Dock="Left" x:Name="TxtCerca" Width="180"
+                                 Padding="8,6" FontSize="13" BorderBrush="#E0E0E0" BorderThickness="1"
+                                 Text="{Binding CercaSeriale, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,8,0"/>
+                        <Button DockPanel.Dock="Left" Content="Cerca" Click="BtnCerca_Click"
+                                Background="#F0F0F0" BorderThickness="0"
+                                Padding="12,7" FontSize="13" Cursor="Hand" Margin="0,0,8,0"/>
+                        <Button DockPanel.Dock="Left" Content="Tutti" Click="BtnTutti_Click"
+                                Background="#534AB7" Foreground="White" BorderThickness="0"
+                                Padding="12,7" FontSize="13" Cursor="Hand"/>
+                    </DockPanel>
+                </Border>
+                <DataGrid x:Name="GridImpianti"
+                          ItemsSource="{Binding Impianti}"
+                          SelectedItem="{Binding ImpiantoSelezionato, Mode=TwoWay}"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                          FontSize="13" RowHeight="36" BorderThickness="0" Background="White"
+                          SelectionChanged="GridImpianti_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Seriale"    Binding="{Binding Seriale}"     Width="100"/>
+                        <DataGridTextColumn Header="Matricola"  Binding="{Binding Matricola}"   Width="100"/>
+                        <DataGridTextColumn Header="Categoria"  Binding="{Binding Categoria}"   Width="110"/>
+                        <DataGridTextColumn Header="Marca"      Binding="{Binding Marca}"       Width="110"/>
+                        <DataGridTextColumn Header="Modello"    Binding="{Binding Modello}"     Width="110"/>
+                        <DataGridTextColumn Header="Cliente"    Binding="{Binding ClienteNome}" Width="130"/>
+                        <DataGridTextColumn Header="Stato"      Binding="{Binding Stato}"       Width="100"/>
+                        <DataGridTextColumn Header="Val."       Binding="{Binding ValutazioneStato}" Width="50"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Pannello dettaglio -->
+        <Border Grid.Column="1" Margin="8,16,16,16" Background="White" CornerRadius="8" Padding="16">
+            <Border.Effect><DropShadowEffect Color="#000" Opacity="0.06" BlurRadius="12" ShadowDepth="2"/></Border.Effect>
+            <Grid>
+                <TextBlock x:Name="TxtNessuno" Text="Seleziona un impianto"
+                           Foreground="#AAA" FontSize="13"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ScrollViewer x:Name="ScrollDettaglio" Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtSeriale" FontSize="16" FontWeight="Medium" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="TxtMarcaModello" FontSize="12" Foreground="#888" Margin="0,0,0,16"/>
+
+                        <!-- Badge categoria -->
+                        <Border x:Name="BadgeCategoria" CornerRadius="4" Padding="8,4"
+                                HorizontalAlignment="Left" Margin="0,0,0,12">
+                            <TextBlock x:Name="TxtCategoria" FontSize="12" FontWeight="Medium"/>
+                        </Border>
+
+                        <!-- Info scheda tecnica -->
+                        <StackPanel x:Name="PanelSchedaInfo" Margin="0,0,0,16">
+                            <TextBlock Text="SCHEDA TECNICA" FontSize="10" Foreground="#888"
+                                       FontWeight="Medium" Margin="0,0,0,8"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,0,8">
+                                    <TextBlock Text="MATRICOLA" FontSize="10" Foreground="#888"/>
+                                    <TextBlock x:Name="TxtMatricola" FontSize="13" FontWeight="Medium"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="VALUTAZIONE" FontSize="10" Foreground="#888"/>
+                                    <TextBlock x:Name="TxtValutazione" FontSize="13" FontWeight="Medium"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock x:Name="TxtSpecifiche" FontSize="12" Foreground="#555"
+                                       TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <Border x:Name="BadgeNuovo" Background="#E1F5EE" CornerRadius="4"
+                                    Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                    Visibility="Collapsed">
+                                <TextBlock Text="✓ Impianto nuovo" FontSize="11"
+                                           Foreground="#085041" FontWeight="Medium"/>
+                            </Border>
+                        </StackPanel>
+
+                        <Button Content="✏ Modifica scheda tecnica" Click="BtnSchedaTecnica_Click"
+                                Background="#534AB7" Foreground="White" BorderThickness="0"
+                                Padding="12,9" FontSize="13" Cursor="Hand"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <ProgressBar Grid.ColumnSpan="2" VerticalAlignment="Top" Height="3"
+                     IsIndeterminate="True" Foreground="#1D9E75">
+            <ProgressBar.Style>
+                <Style TargetType="ProgressBar">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ProgressBar.Style>
+        </ProgressBar>
+    </Grid>
+</Page>

@@ -1,0 +1,149 @@
+<Page x:Class="Officina.WPF.Views.Dashboard.DashboardPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Dashboard">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28">
+
+            <!-- Benvenuto -->
+            <TextBlock Text="{Binding BenvenutoMessaggio}" FontSize="15"
+                       Foreground="#888" Margin="0,0,0,24"/>
+
+            <!-- KPI Cards -->
+            <UniformGrid Rows="1" Columns="4" Margin="0,0,0,28">
+
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        
+                        <TextBlock Text="{Binding OrdiniAperti}" FontSize="32" FontWeight="Medium"
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+                        <TextBlock Text="Ordini aperti" FontSize="12" Foreground="#888"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        
+                        <TextBlock Text="{Binding OrdiniUrgenti}" FontSize="32" FontWeight="Medium"
+                                   Foreground="{StaticResource WarningBrush}"/>
+                        <TextBlock Text="Urgenti / critici" FontSize="12" Foreground="#888"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        
+                        <TextBlock Text="{Binding OrdiniInCollaudo}" FontSize="32" FontWeight="Medium"
+                                   Foreground="{StaticResource SecondaryBrush}"/>
+                        <TextBlock Text="In collaudo" FontSize="12" Foreground="#888"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        
+                        <TextBlock Text="{Binding ArticoliSottoSoglia}" FontSize="32" FontWeight="Medium"
+                                   Foreground="{StaticResource DangerBrush}"/>
+                        <TextBlock Text="Alert scorte" FontSize="12" Foreground="#888"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Sezione principale: ultimi ordini + alert -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="320"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Ultimi ordini -->
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,16,0">
+                    <StackPanel>
+                        <TextBlock Text="Attività recenti" FontSize="15" FontWeight="Medium"
+                                   Margin="0,0,0,16"/>
+                        <DataGrid ItemsSource="{Binding OrdiniRecenti}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  GridLinesVisibility="Horizontal"
+                                  HeadersVisibility="Column"
+                                  CanUserResizeColumns="True"
+                                  FontSize="13">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="N° Ordine" Binding="{Binding Numero}" Width="110"/>
+                                <DataGridTextColumn Header="Impianto" Binding="{Binding ImpiantoSeriale}" Width="110"/>
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding TipoLavoro}" Width="120"/>
+                                <DataGridTextColumn Header="Tecnico" Binding="{Binding TecnicoNome}" Width="140"/>
+                                <DataGridTextColumn Header="Stato" Binding="{Binding Stato}" Width="110"/>
+                                <DataGridTextColumn Header="Priorità" Binding="{Binding Priorita}" Width="70"/>
+                                <DataGridTextColumn Header="Apertura"
+                                                    Binding="{Binding DataApertura, StringFormat=dd/MM/yyyy}"
+                                                    Width="90"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Alert scorte -->
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            
+                            <TextBlock Text="Alert scorte" FontSize="15" FontWeight="Medium"
+                                       Margin="8,0,0,0"/>
+                        </StackPanel>
+
+                        <ItemsControl ItemsSource="{Binding AlertScorte}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="10,8" Margin="0,0,0,6"
+                                            Background="#FFF3F3" CornerRadius="6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding ArticoloCodice}"
+                                                           FontWeight="Medium" FontSize="13"/>
+                                                <TextBlock Text="{Binding ArticoloDescrizione}"
+                                                           FontSize="11" Foreground="#888"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                                                       Foreground="{StaticResource DangerBrush}"
+                                                       FontWeight="Medium" FontSize="14">
+                                                <Run Text="{Binding Quantita}"/>
+                                                <Run Text=" pz"/>
+                                            </TextBlock>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Nessun alert attivo"
+                                   Foreground="#888" FontSize="13"
+                                   HorizontalAlignment="Center" Margin="0,16,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AlertScorte.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Loading / status -->
+            <ProgressBar IsIndeterminate="True" Height="3" Margin="0,16,0,0"
+                         Foreground="{StaticResource SecondaryBrush}"
+                         Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}"/>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

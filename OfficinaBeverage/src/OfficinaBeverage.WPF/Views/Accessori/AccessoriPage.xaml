@@ -1,0 +1,151 @@
+<Page x:Class="Officina.WPF.Views.AccessoriPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Accessori">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Lista accessori -->
+        <Border Grid.Column="0" Margin="16,16,8,16" Background="White" CornerRadius="8">
+            <Border.Effect><DropShadowEffect Color="#000" Opacity="0.06" BlurRadius="12" ShadowDepth="2"/></Border.Effect>
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="14,10" BorderThickness="0,0,0,1" BorderBrush="#F0F0F0">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Left" Content="Tutti" Click="BtnTutti_Click"
+                                Background="#F0F0F0" BorderThickness="0"
+                                Padding="12,7" FontSize="13" Cursor="Hand" Margin="0,0,8,0"/>
+                        <Button DockPanel.Dock="Left" Content="Banchi" Click="BtnBanchi_Click"
+                                Background="#EEEDFE" Foreground="#3C3489" BorderThickness="0"
+                                Padding="12,7" FontSize="13" Cursor="Hand" Margin="0,0,8,0"/>
+                        <Button DockPanel.Dock="Left" Content="Teste filtro" Click="BtnTeste_Click"
+                                Background="#E1F5EE" Foreground="#085041" BorderThickness="0"
+                                Padding="12,7" FontSize="13" Cursor="Hand"/>
+                        <Button DockPanel.Dock="Right" Content="+ Registra accessorio"
+                                Click="BtnNuovo_Click"
+                                Background="#534AB7" Foreground="White" BorderThickness="0"
+                                Padding="12,7" FontSize="13" Cursor="Hand"/>
+                    </DockPanel>
+                </Border>
+                <DataGrid x:Name="GridAccessori"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                          FontSize="13" RowHeight="36" BorderThickness="0" Background="White"
+                          SelectionChanged="GridAccessori_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Matricola"   Binding="{Binding Matricola}"    Width="110"/>
+                        <DataGridTemplateColumn Header="Tipo" Width="130">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" Margin="4,0">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#EEEDFE"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Tipo}" Value="TestaFiltro">
+                                                        <Setter Property="Background" Value="#E1F5EE"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding Tipo}" FontSize="11" FontWeight="Medium">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#3C3489"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Tipo}" Value="TestaFiltro">
+                                                            <Setter Property="Foreground" Value="#085041"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Modello"     Binding="{Binding Modello}"      Width="120"/>
+                        <DataGridTextColumn Header="Val."        Binding="{Binding ValutazioneStato}" Width="50"/>
+                        <DataGridTextColumn Header="Stato"       Binding="{Binding Stato}"        Width="110"/>
+                        <DataGridTextColumn Header="Assieme a"   Binding="{Binding ImpiantoAssiemeSeriale}" Width="100"/>
+                        <DataGridTextColumn Header="Ingresso"    Binding="{Binding DataIngresso, StringFormat=dd/MM/yy}" Width="80"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Dettaglio accessorio -->
+        <Border Grid.Column="1" Margin="8,16,16,16" Background="White" CornerRadius="8" Padding="16">
+            <Border.Effect><DropShadowEffect Color="#000" Opacity="0.06" BlurRadius="12" ShadowDepth="2"/></Border.Effect>
+            <Grid>
+                <TextBlock x:Name="TxtNessuno" Text="Seleziona un accessorio"
+                           Foreground="#AAA" FontSize="13"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ScrollViewer x:Name="ScrollDettaglio" Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtMatricola" FontSize="16" FontWeight="Medium" Margin="0,0,0,4"/>
+                        <Border x:Name="BadgeTipo" CornerRadius="4" Padding="8,4"
+                                HorizontalAlignment="Left" Margin="0,0,0,16">
+                            <TextBlock x:Name="TxtTipo" FontSize="12" FontWeight="Medium"/>
+                        </Border>
+
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="MODELLO" FontSize="10" Foreground="#888"/>
+                                <TextBlock x:Name="TxtModello" FontSize="13" FontWeight="Medium"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="VALUTAZIONE" FontSize="10" Foreground="#888"/>
+                                <TextBlock x:Name="TxtValutazione" FontSize="13" FontWeight="Medium"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Margin="0,0,0,16">
+                            <TextBlock Text="ASSIEME" FontSize="10" Foreground="#888" Margin="0,0,0,4"/>
+                            <Border x:Name="PanelAssieme" Background="#F9F9F9"
+                                    CornerRadius="6" Padding="10,8">
+                                <TextBlock x:Name="TxtAssieme" FontSize="12" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+
+                        <Border x:Name="BadgeNuovo" Background="#E1F5EE" CornerRadius="4"
+                                Padding="8,4" HorizontalAlignment="Left" Margin="0,0,0,16"
+                                Visibility="Collapsed">
+                            <TextBlock Text="✓ Nuovo" FontSize="11"
+                                       Foreground="#085041" FontWeight="Medium"/>
+                        </Border>
+
+                        <Separator Margin="0,0,0,16"/>
+
+                        <TextBlock Text="ASSOCIA A ORDINE DI LAVORO" FontSize="10"
+                                   Foreground="#888" FontWeight="Medium" Margin="0,0,0,8"/>
+                        <TextBlock Text="ID Ordine" FontSize="11" Foreground="#888" Margin="0,0,0,4"/>
+                        <DockPanel Margin="0,0,0,12">
+                            <Button DockPanel.Dock="Right" Content="Associa"
+                                    Click="BtnAssocia_Click"
+                                    Background="#1D9E75" Foreground="White" BorderThickness="0"
+                                    Padding="12,7" FontSize="12" Cursor="Hand" Margin="8,0,0,0"/>
+                            <TextBox x:Name="TxtOrdineId" Padding="8,7" FontSize="13"
+                                     BorderBrush="#E0E0E0" BorderThickness="1"/>
+                        </DockPanel>
+                        <Button Content="Rimuovi associazione" Click="BtnRimuoviAssociazione_Click"
+                                Background="#FCEBEB" Foreground="#791F1F" BorderThickness="0"
+                                Padding="10,7" FontSize="12" Cursor="Hand"
+                                HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <ProgressBar Grid.ColumnSpan="2" VerticalAlignment="Top" Height="3"
+                     IsIndeterminate="True" Foreground="#1D9E75" x:Name="LoadingBar"
+                     Visibility="Collapsed"/>
+    </Grid>
+</Page>

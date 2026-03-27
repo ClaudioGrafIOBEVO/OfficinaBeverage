@@ -1,0 +1,281 @@
+<Page x:Class="Officina.WPF.Views.LavorazioniPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Le mie lavorazioni">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Lista ordini tecnico -->
+        <Border Grid.Column="0" Margin="16,16,8,16" Background="White" CornerRadius="8">
+            <Border.Effect><DropShadowEffect Color="#000" Opacity="0.06" BlurRadius="12" ShadowDepth="2"/></Border.Effect>
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="14,12" BorderThickness="0,0,0,1" BorderBrush="#F0F0F0">
+                    <DockPanel>
+                        <TextBlock Text="I miei ordini" FontSize="14" FontWeight="Medium" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="↻" Click="BtnAggiorna_Click"
+                                Background="#F0F0F0" BorderThickness="0"
+                                Padding="10,6" FontSize="14" Cursor="Hand"/>
+                    </DockPanel>
+                </Border>
+                <ListBox x:Name="ListOrdini" BorderThickness="0"
+                         SelectionChanged="ListOrdini_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="12,10" Margin="4,2">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Stato}"
+                                                   FontSize="11" Foreground="#534AB7" FontWeight="Medium"/>
+                                        <TextBlock Text="{Binding Numero}" FontSize="13"
+                                                   FontWeight="Medium"/>
+                                    </DockPanel>
+                                    <TextBlock FontSize="11" Foreground="#888" Margin="0,3,0,0">
+                                        <Run Text="{Binding ImpiantoSeriale}"/>
+                                        <Run Text=" · "/>
+                                        <Run Text="{Binding ImpiantoTipo}"/>
+                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <Border CornerRadius="3" Padding="5,2">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#F0F0F0"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Priorita}" Value="1">
+                                                            <Setter Property="Background" Value="#FAEEDA"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Priorita}" Value="2">
+                                                            <Setter Property="Background" Value="#FCEBEB"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock FontSize="10" FontWeight="Medium">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="Normale"/>
+                                                        <Setter Property="Foreground" Value="#888"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Priorita}" Value="1">
+                                                                <Setter Property="Text" Value="Urgente"/>
+                                                                <Setter Property="Foreground" Value="#633806"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Priorita}" Value="2">
+                                                                <Setter Property="Text" Value="Critico"/>
+                                                                <Setter Property="Foreground" Value="#791F1F"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                        <TextBlock Text="{Binding DataApertura, StringFormat='  Aperto il dd/MM/yyyy'}"
+                                                   FontSize="10" Foreground="#AAA" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Dettaglio ordine e lavorazione -->
+        <Border Grid.Column="1" Margin="8,16,16,16" Background="White" CornerRadius="8">
+            <Border.Effect><DropShadowEffect Color="#000" Opacity="0.06" BlurRadius="12" ShadowDepth="2"/></Border.Effect>
+            <Grid>
+                <TextBlock x:Name="TxtNessuno" Text="Seleziona un ordine dalla lista"
+                           Foreground="#AAA" FontSize="13"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                <DockPanel x:Name="PanelDettaglio" Visibility="Collapsed">
+                    <!-- Topbar ordine -->
+                    <Border DockPanel.Dock="Top" Padding="18,14" BorderThickness="0,0,0,1" BorderBrush="#F0F0F0">
+                        <DockPanel>
+                            <StackPanel>
+                                <TextBlock x:Name="TxtNumero" FontSize="16" FontWeight="Medium"/>
+                                <TextBlock x:Name="TxtImpianto" FontSize="12" Foreground="#888" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Border x:Name="BadgeStato" CornerRadius="4" Padding="10,5" Margin="0,0,10,0"
+                                        Background="#EEEDFE" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtStato" FontSize="12" FontWeight="Medium" Foreground="#3C3489"/>
+                                </Border>
+                                <Button Content="+ Aggiungi frigo" Click="BtnAggiungiFrigo_Click"
+                                        Background="#FAEEDA" Foreground="#633806" BorderThickness="0"
+                                        Padding="10,6" FontSize="12" Cursor="Hand" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Corpo -->
+                    <Grid DockPanel.Dock="Bottom">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="300"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Fasi -->
+                        <DockPanel Grid.Column="0" Margin="18,16,12,16">
+                            <TextBlock DockPanel.Dock="Top" Text="FASI DI LAVORAZIONE"
+                                       FontSize="11" Foreground="#888" FontWeight="Medium" Margin="0,0,0,12"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="ListFasi">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,0,0,8" Padding="14,12"
+                                                    CornerRadius="8" BorderThickness="1">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#F9F9F9"/>
+                                                        <Setter Property="BorderBrush" Value="#E8E8E8"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Stato}" Value="InCorso">
+                                                                <Setter Property="Background" Value="#FFFBF0"/>
+                                                                <Setter Property="BorderBrush" Value="#EF9F27"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Stato}" Value="Completata">
+                                                                <Setter Property="Background" Value="#F0FAF6"/>
+                                                                <Setter Property="BorderBrush" Value="#1D9E75"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Stato}" Value="Bloccata">
+                                                                <Setter Property="Background" Value="#FFF0F0"/>
+                                                                <Setter Property="BorderBrush" Value="#E24B4A"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <DockPanel Margin="0,0,0,4">
+                                                            <Ellipse Width="8" Height="8" Margin="0,0,8,0"
+                                                                     VerticalAlignment="Center">
+                                                                <Ellipse.Style>
+                                                                    <Style TargetType="Ellipse">
+                                                                        <Setter Property="Fill" Value="#B4B2A9"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Stato}" Value="InCorso"><Setter Property="Fill" Value="#EF9F27"/></DataTrigger>
+                                                                            <DataTrigger Binding="{Binding Stato}" Value="Completata"><Setter Property="Fill" Value="#1D9E75"/></DataTrigger>
+                                                                            <DataTrigger Binding="{Binding Stato}" Value="Bloccata"><Setter Property="Fill" Value="#E24B4A"/></DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Ellipse.Style>
+                                                            </Ellipse>
+                                                            <TextBlock Text="{Binding Titolo}" FontSize="13" FontWeight="Medium"/>
+                                                        </DockPanel>
+                                                        <TextBlock Text="{Binding Stato}" FontSize="11" Foreground="#888" Margin="16,0,0,0"/>
+                                                        <TextBlock x:Name="TxtNoteFase" Text="{Binding Note}"
+                                                                   FontSize="11" Foreground="#666"
+                                                                   Margin="16,4,0,0" TextWrapping="Wrap">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Note}" Value="{x:Null}">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <Button Content="▶ Avanza" Tag="{Binding Id}"
+                                                                Click="BtnAvanzaFase_Click"
+                                                                BorderThickness="0" Padding="10,6"
+                                                                FontSize="11" Cursor="Hand" Margin="4,0,0,0">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button">
+                                                                    <Setter Property="Background" Value="#EEEDFE"/>
+                                                                    <Setter Property="Foreground" Value="#3C3489"/>
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Stato}" Value="DaFare"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Stato}" Value="InCorso"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                        </Button>
+                                                        <Button Content="📝" Tag="{Binding Id}"
+                                                                Click="BtnNotaFase_Click"
+                                                                Background="Transparent" BorderThickness="0"
+                                                                FontSize="14" Cursor="Hand" Padding="6,0"
+                                                                ToolTip="Aggiungi nota"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+
+                        <!-- Pannello azioni laterale -->
+                        <StackPanel Grid.Column="1" Margin="0,16,18,16">
+                            <TextBlock Text="AZIONI RAPIDE" FontSize="11" Foreground="#888"
+                                       FontWeight="Medium" Margin="0,0,0,12"/>
+
+                            <!-- Ricambi usati -->
+                            <Border Background="#F8F7FF" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Ricambio usato" FontSize="12" FontWeight="Medium" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Codice articolo" FontSize="11" Foreground="#888" Margin="0,0,0,4"/>
+                                    <TextBox x:Name="TxtCodiceRicambio" Padding="8,6" FontSize="12"
+                                             BorderBrush="#E0E0E0" BorderThickness="1" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Quantità" FontSize="11" Foreground="#888" Margin="0,0,0,4"/>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Usa" Click="BtnUsaRicambio_Click"
+                                                Background="#534AB7" Foreground="White" BorderThickness="0"
+                                                Padding="12,6" FontSize="12" Cursor="Hand" Margin="8,0,0,0"/>
+                                        <TextBox x:Name="TxtQtaRicambio" Padding="8,6" FontSize="12"
+                                                 BorderBrush="#E0E0E0" BorderThickness="1" Text="1"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Richiedi ricambio -->
+                            <Border Background="#E1F5EE" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Richiedi al magazzino" FontSize="12"
+                                               FontWeight="Medium" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Codice articolo" FontSize="11" Foreground="#888" Margin="0,0,0,4"/>
+                                    <TextBox x:Name="TxtCodiceRichiesta" Padding="8,6" FontSize="12"
+                                             BorderBrush="#C0DDD5" BorderThickness="1" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Quantità" FontSize="11" Foreground="#888" Margin="0,0,0,4"/>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Richiedi" Click="BtnRichiediRicambio_Click"
+                                                Background="#1D9E75" Foreground="White" BorderThickness="0"
+                                                Padding="10,6" FontSize="12" Cursor="Hand" Margin="8,0,0,0"/>
+                                        <TextBox x:Name="TxtQtaRichiesta" Padding="8,6" FontSize="12"
+                                                 BorderBrush="#C0DDD5" BorderThickness="1" Text="1"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Allega foto -->
+                            <Border Background="#F9F9F9" CornerRadius="8" Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="Allegati" FontSize="12" FontWeight="Medium" Margin="0,0,0,10"/>
+                                    <Button Content="📷 Allega foto / documento"
+                                            Click="BtnAllegato_Click"
+                                            Background="White" BorderBrush="#E0E0E0" BorderThickness="1"
+                                            Padding="10,8" FontSize="12" Cursor="Hand"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <ProgressBar Grid.ColumnSpan="2" VerticalAlignment="Top" Height="3"
+                     IsIndeterminate="True" Foreground="#1D9E75" x:Name="LoadingBar"
+                     Visibility="Collapsed"/>
+    </Grid>
+</Page>
